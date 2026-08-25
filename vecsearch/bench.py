@@ -22,7 +22,7 @@ from .brute import BruteForceIndex
 from .filters import FilteredSearcher, selectivity_of
 from .hnsw import HNSWIndex
 from .ivf import IVFIndex
-from .metrics import exact_neighbors, mean_recall
+from .metrics import exact_neighbors, mask_locality, mean_recall
 
 
 @dataclass
@@ -38,6 +38,7 @@ class BenchRow:
     strategy: str | None = None
     selectivity: float | None = None
     correlation: float | None = None
+    locality: float | None = None
     params: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
@@ -192,6 +193,83 @@ def sweep_selectivity(dataset, k: int = 10,
                 ))
                 if verbose:
                     print(f"  corr={correlation:.1f}  sel={actual:6.3f}  "
+                          f"{strategy:<6} recall={recall:.3f}  "
+                          f"dists={mean_dist:8.0f}  qps={qps:7.1f}")
+    return rows
+
+
+def sweep_real_labels(dataset, k: int = 10,
+                      selectivities=(0.01, 0.05, 0.1, 0.25, 0.5),
+                      ef: int = 64, m: int = 16, ef_construction: int = 200,
+                      metric: str = "l2", seed: int = 0,
+                      locality_sample: int = 1500,
+                      verbose: bool = True) -> list[BenchRow]:
+    """The correlation experiment, run on real metadata instead of a knob.
+
+    ``dataset.cluster_ids`` must be genuine class labels. Two conditions are
+    compared at every selectivity:
+
+    ``true``
+        The filter is a union of real semantic categories, so its correlation
+        with vector geometry is whatever the dataset actually has.
+
+    ``shuffled``
+        The same labels randomly permuted across points, then filtered by the
+        same rule. Selectivity and class sizes are identical; only the link to
+        geometry is destroyed.
+
+    Holding the mechanism fixed and varying only the geometry link is what the
+    synthetic ``correlation`` knob cannot do -- it changes how the mask is
+    *sampled*, so its two ends differ in more than one respect. Here the
+    conditions differ in exactly one, and :func:`mask_locality` reports how
+    large that difference actually is.
+    """
+    from .datasets import label_mask
+
+    labels = np.asarray(dataset.cluster_ids)
+    conditions = {
+        "true": labels,
+        "shuffled": np.random.default_rng(seed).permutation(labels),
+    }
+
+    searcher = FilteredSearcher.build(
+        dataset.vectors, m=m, ef_construction=ef_construction,
+        metric=metric, seed=seed, with_ivf=False,
+    )
+    if verbose:
+        print(f"  built HNSW over {dataset.n} x {dataset.dim} vectors in "
+              f"{searcher.graph.build_stats.seconds:.1f}s")
+
+    rows: list[BenchRow] = []
+    for condition, condition_labels in conditions.items():
+        for selectivity in selectivities:
+            mask = label_mask(condition_labels, selectivity, seed=seed)
+            actual = selectivity_of(mask)
+            locality = mask_locality(dataset.vectors, mask, k=k,
+                                     sample=locality_sample, metric=metric, seed=seed)
+            truth = exact_neighbors(dataset.vectors, dataset.queries, k=k,
+                                    mask=mask, metric=metric)
+
+            for strategy in ("pre", "post", "aware"):
+                results, qps = _time_queries(
+                    lambda q, s=strategy: searcher.search(
+                        q, k=k, mask=mask, strategy=s, ef=ef
+                    ),
+                    dataset.queries,
+                )
+                recall = mean_recall(results, truth, k)
+                mean_dist = float(np.mean([r.n_distances for r in results]))
+                rows.append(BenchRow(
+                    index=f"hnsw-{strategy}", k=k, recall=recall, qps=qps,
+                    mean_distances=mean_dist,
+                    speedup=dataset.n / mean_dist if mean_dist > 0 else float("inf"),
+                    n_vectors=dataset.n, strategy=strategy,
+                    selectivity=actual, correlation=None, locality=locality,
+                    params={"ef": ef, "m": m, "condition": condition,
+                            "dataset": dataset.name},
+                ))
+                if verbose:
+                    print(f"  {condition:<9} sel={actual:6.3f}  loc={locality:5.2f}  "
                           f"{strategy:<6} recall={recall:.3f}  "
                           f"dists={mean_dist:8.0f}  qps={qps:7.1f}")
     return rows

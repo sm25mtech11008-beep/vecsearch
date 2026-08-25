@@ -2,7 +2,7 @@
 
 Approximate nearest neighbour search written from scratch in NumPy — HNSW, IVF, and the three ways to combine a vector search with a metadata filter.
 
-The point isn't speed. It's Python; a C++ library will beat it by two orders of magnitude. The point is that the *algorithmic* win is real and measurable: on the same data, in the same language, HNSW reaches **95% recall@10 while comparing against 4% of the dataset**. Everything here is measured against exact ground truth, and the benchmark harness reports hardware-independent distance counts alongside wall-clock throughput so the two can be told apart.
+The point isn't speed. It's Python; a C++ library will beat it by two orders of magnitude. The point is that the *algorithmic* win is real and measurable: on real Fashion-MNIST embeddings, in the same language, HNSW reaches **98% recall@10 while comparing against 1.1% of the dataset**. Everything here is measured against exact ground truth, and the benchmark harness reports hardware-independent distance counts alongside wall-clock throughput so the two can be told apart.
 
 Nothing is imported from FAISS, hnswlib, or scikit-learn. The graph, the heaps, the clustering, and the filtering strategies are all implemented in this repository.
 
@@ -13,7 +13,7 @@ Nothing is imported from FAISS, hnswlib, or scikit-learn. The graph, the heaps, 
 ```bash
 pip install -r requirements.txt
 python examples/quickstart.py          # guided tour, ~1 minute
-python -m pytest -q                    # 41 tests
+python -m pytest -q                    # 57 tests
 ```
 
 ```python
@@ -113,6 +113,80 @@ This is why the `correlation` parameter exists in `attribute_mask`, and it's the
 
 One caveat, found by re-running the sweep on the unstructured 128-d data: **the correlation effect only appears when the data has real cluster structure.** On uniform noise, post-filter recall is 0.732 at 25% selectivity regardless of whether correlation is 0.0 or 0.9, because the "clusters" the filter correlates with are k-means artefacts rather than genuine structure. The finding above is a statement about clustered data — which is what real embeddings look like — not a universal one.
 
+### The correlation finding, checked on real metadata
+
+The sweep above dials correlation with a knob, on synthetic blobs. The obvious
+objection is that both the vectors and the attribute are manufactured, so the
+effect could be an artefact of how they were manufactured. So here it is on real data.
+
+**Fashion-MNIST** — 60,000 784-d images, a standard `ann-benchmarks` dataset
+(`fashion-mnist-784-euclidean`), subsampled to 20,000 vectors. Every vector carries a
+real class label (*Pullover*, *Sneaker*, *Bag*), which is genuine metadata genuinely
+correlated with vector geometry rather than a number dialled in. The control is *the same
+labels randomly permuted across points*: identical selectivity, identical class sizes,
+only the link to geometry destroyed. That isolates a single variable, which the synthetic
+knob cannot — the knob changes how the mask is *sampled*, so its two ends differ in more
+than one respect.
+
+How much correlation is present is measured rather than assumed. `mask_locality` reports
+the fraction of a matching point's 10 nearest neighbours that also match, divided by the
+filter's selectivity; 1.0 means "scattered exactly like a random subset would be".
+
+```bash
+python scripts/fetch_data.py fashion-mnist
+python scripts/run_bench.py labels --fashion-mnist --n 20000 --queries 100 --out results/fashion-mnist
+```
+
+| Selectivity | locality | `post` real | `post` shuffled | `aware` real | `aware` shuffled |
+|---|---|---|---|---|---|
+| 1%  | 7.2x | 0.059 | 0.051 | 0.494 | 0.983 |
+| 5%  | 6.5x | 0.208 | 0.317 | 0.691 | 1.000 |
+| 10% | 6.4x | 0.268 | 0.624 | 0.720 | 1.000 |
+| 25% | 3.0x | 0.406 | **0.994** | 0.762 | 1.000 |
+| 50% | 1.8x | **0.664** | 0.998 | 1.000 | 1.000 |
+
+![real labels versus a shuffled control](results/fashion-mnist/labels.png)
+
+**The synthetic finding replicates.** With the correlation destroyed, post-filtering is
+back to 0.994 recall by 25% selectivity. With the real labels intact it reaches only
+0.664 even when the filter keeps half the dataset. The real numbers land close to what
+the synthetic knob predicted at `correlation=0.9` — 0.406 against 0.352 at 25%, 0.664
+against 0.600 at 50% — which is a reasonable retroactive defence of the knob.
+
+**And a finding the synthetic sweep buried: predicate-aware traversal does not fix it
+either.** ACORN-style traversal is the standard answer to post-filtering's collapse, and
+on the shuffled control it earns that reputation — 1.000 recall everywhere above 1%
+selectivity. On the real labels it plateaus at **0.72–0.76** across the whole middle of
+the range. Walking through non-matching nodes keeps the graph connected, but when the
+matching region is somewhere else entirely, connectivity was not the thing that was
+broken. The synthetic `correlation=0.9` sweep shows the same plateau (0.741 / 0.750 /
+0.755); it is simply not visible in a table that reports only post-filtering.
+
+Locality falls as the filter widens — 7.2x at 1% down to 1.8x at 50% — because taking
+more whole classes covers more of the space. That is exactly why the gap closes at the
+right-hand end.
+
+### Real vectors are easier than the hard synthetic case
+
+The same 20,000 Fashion-MNIST vectors, unfiltered:
+
+| Index | Setting | recall@10 | distances/query | speedup |
+|---|---|---|---|---|
+| Exhaustive | — | 1.000 | 20,000 | 1.0x |
+| HNSW | `ef=8` | 0.977 | 220 | 90.9x |
+| HNSW | `ef=32` | 0.999 | 375 | 53.4x |
+| HNSW | `ef=128` | 1.000 | 782 | 25.6x |
+| IVF | `n_probe=1` | 0.738 | 469 | 42.7x |
+| IVF | `n_probe=2` | 0.941 | 904 | 22.1x |
+| IVF | `n_probe=8` | 0.999 | 3,224 | 6.2x |
+
+HNSW still dominates IVF — 0.977 recall for 220 distance computations against IVF's 0.941
+for 904 — but both do far better here than on the 128-d uniform noise above, where HNSW
+needed 2,454 distances to reach 0.925. Real image embeddings have the cluster structure
+that uniform noise lacks. Worth stating plainly: **the hardest benchmark in this repo is
+harder than the real data**, so the uniform-128d table is a pessimistic bound rather than
+a flattering one.
+
 ---
 
 ## What's implemented
@@ -124,8 +198,8 @@ One caveat, found by re-running the sweep on the unstructured 128-d data: **the 
 | `kmeans.py` | Lloyd's algorithm with k-means++ seeding and empty-cluster re-seeding |
 | `brute.py` | Exact search — the ground truth and the baseline |
 | `filters.py` | The three filter strategies over a shared vector set |
-| `metrics.py` | Filter-aware exact neighbours, recall@k |
-| `datasets.py` | Synthetic clusters, uniform (hard case), correlated attribute masks, SIFT `.fvecs` loaders |
+| `metrics.py` | Filter-aware exact neighbours, recall@k, measured filter/geometry locality |
+| `datasets.py` | Synthetic clusters, uniform (hard case), correlated attribute masks, real-label masks, SIFT `.fvecs` and Fashion-MNIST IDX loaders |
 | `bench.py` | Sweep harness, JSON output |
 
 ---
@@ -151,8 +225,13 @@ python scripts/run_bench.py recall --n 8000 --dim 128 --data uniform --queries 6
 # Filter strategy vs selectivity, at two correlation levels
 python scripts/run_bench.py selectivity --n 5000 --dim 32 --data clusters --queries 60
 
+# Real data: download Fashion-MNIST into data/, then the real-label experiment
+python scripts/fetch_data.py fashion-mnist
+python scripts/run_bench.py all --fashion-mnist --n 20000 --out results/fashion-mnist
+
 # Then plot whatever is in results/
 python scripts/plot_results.py --results results
+python scripts/plot_results.py --results results/fashion-mnist
 ```
 
 Useful flags: `--data clusters` (well-separated blobs — easy, and both indexes saturate), `--m` / `--ef-construction` (graph quality; `--m 8` gives a more visible tradeoff curve on clustered data), `--sift path/to/sift` for real SIFT vectors from [corpus-texmex.irisa.fr](http://corpus-texmex.irisa.fr/).
@@ -165,11 +244,11 @@ Build cost is the constraint. Roughly 55 seconds for 5,000 vectors at 32 dimensi
 
 Stated plainly, because they're the first thing an informed reader will ask about:
 
-- **Scale.** This is tested at thousands of vectors, not millions. Real ANN benchmarks run at 1M–1B, where different bottlenecks (memory layout, cache behaviour, SIMD) dominate and the conclusions may not transfer.
+- **Scale.** Tested at 20,000 vectors, not millions. Real ANN benchmarks run at 1M–1B, where different bottlenecks (memory layout, cache behaviour, SIMD) dominate and the conclusions may not transfer.
 - **Speed.** Build time is roughly 11 ms/vector. A C++ implementation is ~100× faster. Nothing here should be used in production; use FAISS or hnswlib.
 - **No Product Quantization.** The natural next addition — compress vectors to 16 bytes via subspace codebooks, then use lookup tables for distances.
 - **No deletions.** Removing from an HNSW graph without degrading connectivity is genuinely hard and isn't attempted.
-- **Synthetic filters.** The attribute masks are generated, not real metadata. The correlation knob is an attempt to close that gap, not a substitute for it — a proper evaluation would use YFCC-100M with its real tags.
+- **Filter realism.** The Fashion-MNIST experiment closes part of this gap with real metadata, but a class label is a coarse, single-attribute predicate over ten balanced categories. Real workloads filter on conjunctions of many attributes with wildly uneven selectivity, which YFCC-100M's tags would exercise and ten balanced classes do not.
 
 ---
 

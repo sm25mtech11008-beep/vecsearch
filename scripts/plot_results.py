@@ -27,6 +27,7 @@ except ImportError:  # pragma: no cover
 COLORS = {
     "hnsw": "#4F46E5", "ivf": "#C2600C", "brute": "#79839A",
     "pre": "#0E7C6B", "post": "#C81E4E", "aware": "#4F46E5",
+    "true": "#C81E4E", "shuffled": "#79839A",
 }
 
 
@@ -102,6 +103,61 @@ def plot_selectivity(rows, out_path):
     print(f"  -> {out_path}")
 
 
+def plot_labels(rows, out_path):
+    """The real-metadata experiment: true class labels versus shuffled ones.
+
+    Both conditions hold selectivity and class sizes fixed; only the filter's
+    correlation with vector geometry differs. Any gap between the panels is
+    caused by that alone.
+    """
+    conditions = ("true", "shuffled")
+    fig, axes = plt.subplots(1, 3, figsize=(16.2, 4.4))
+
+    for col, condition in enumerate(conditions):
+        ax = axes[col]
+        subset = [r for r in rows if r["params"].get("condition") == condition]
+        localities = [r["locality"] for r in subset if r.get("locality")]
+        mean_locality = sum(localities) / len(localities) if localities else float("nan")
+
+        for strategy in ("pre", "post", "aware"):
+            pts = sorted((r for r in subset if r["strategy"] == strategy),
+                         key=lambda r: r["selectivity"])
+            if not pts:
+                continue
+            ax.plot([r["selectivity"] for r in pts], [r["recall"] for r in pts],
+                    "o-", color=COLORS[strategy], label=f"{strategy}-filter",
+                    linewidth=1.8, markersize=5)
+        ax.set_xscale("log")
+        ax.set_ylim(0, 1.02)
+        label = ("real class labels" if condition == "true"
+                 else "same labels, shuffled")
+        _style(ax, f"{label}  (locality {mean_locality:.1f}x)",
+               "selectivity (log)", f"recall@{rows[0]['k']}")
+        ax.legend(fontsize=9, frameon=False, loc="lower right")
+
+    ax = axes[2]
+    for condition in conditions:
+        pts = sorted((r for r in rows
+                      if r["strategy"] == "post"
+                      and r["params"].get("condition") == condition),
+                     key=lambda r: r["selectivity"])
+        if not pts:
+            continue
+        name = "real labels" if condition == "true" else "shuffled control"
+        ax.plot([r["selectivity"] for r in pts], [r["recall"] for r in pts],
+                "o-", color=COLORS[condition], label=name, linewidth=2.0,
+                markersize=5)
+    ax.set_xscale("log")
+    ax.set_ylim(0, 1.02)
+    _style(ax, "Post-filtering only: the cost of real correlation",
+           "selectivity (log)", f"recall@{rows[0]['k']}")
+    ax.legend(fontsize=9, frameon=False, loc="lower right")
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150, bbox_inches="tight")
+    print(f"  -> {out_path}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -121,6 +177,12 @@ def main() -> int:
         with open(sel_path, encoding="utf-8") as handle:
             plot_selectivity(json.load(handle),
                              os.path.join(args.results, "selectivity.png"))
+        made = True
+
+    labels_path = os.path.join(args.results, "labels.json")
+    if os.path.exists(labels_path):
+        with open(labels_path, encoding="utf-8") as handle:
+            plot_labels(json.load(handle), os.path.join(args.results, "labels.png"))
         made = True
 
     if not made:

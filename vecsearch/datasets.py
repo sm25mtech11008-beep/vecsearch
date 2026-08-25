@@ -14,6 +14,7 @@ tracks vector geometry turns out to change which search strategy wins.
 
 from __future__ import annotations
 
+import gzip
 import os
 from dataclasses import dataclass
 
@@ -119,6 +120,120 @@ def attribute_mask(cluster_ids: np.ndarray, selectivity: float,
     mask = np.zeros(n, dtype=bool)
     mask[chosen] = True
     return mask
+
+
+def label_mask(labels: np.ndarray, selectivity: float, seed: int = 0) -> np.ndarray:
+    """A filter built out of *real* class labels.
+
+    Whole classes are taken in a random order until the quota is met, then a
+    random slice of the boundary class tops it up so the requested selectivity
+    is hit exactly.
+
+    This is the real-metadata analogue of ``attribute_mask(..., correlation=1)``:
+    the selected set is a union of genuine semantic categories, so whatever
+    correlation exists between the attribute and vector geometry is the
+    dataset's own rather than a number dialled in by hand. Pair it with the
+    same call over shuffled labels to get a control that holds selectivity and
+    class sizes fixed while destroying the link to geometry.
+    """
+    if not 0.0 < selectivity <= 1.0:
+        raise ValueError("selectivity must be in (0, 1]")
+
+    labels = np.asarray(labels)
+    n = labels.shape[0]
+    rng = np.random.default_rng(seed)
+    remaining = max(1, int(round(selectivity * n)))
+
+    mask = np.zeros(n, dtype=bool)
+    for cls in rng.permutation(np.unique(labels)):
+        if remaining <= 0:
+            break
+        members = np.flatnonzero(labels == cls)
+        if members.size <= remaining:
+            mask[members] = True
+            remaining -= members.size
+        else:
+            mask[rng.choice(members, size=remaining, replace=False)] = True
+            remaining = 0
+    return mask
+
+
+def read_idx(path: str) -> np.ndarray:
+    """Read an IDX file (the MNIST / Fashion-MNIST format), gzipped or not.
+
+    Layout is a big-endian header -- a 4-byte magic encoding the element dtype
+    and the number of dimensions, then one int32 per dimension -- followed by
+    the raw data.
+    """
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rb") as handle:
+        raw = handle.read()
+
+    magic = int.from_bytes(raw[:4], "big")
+    dtype_byte, n_dims = (magic >> 8) & 0xFF, magic & 0xFF
+    if magic >> 16:
+        raise ValueError(f"{path} is not an IDX file (magic {magic:#010x})")
+    if dtype_byte != 0x08:
+        raise ValueError(
+            f"{path}: only uint8 IDX data is supported (dtype {dtype_byte:#04x})")
+
+    shape = [int.from_bytes(raw[4 + 4 * i:8 + 4 * i], "big") for i in range(n_dims)]
+    payload = np.frombuffer(raw, dtype=np.uint8, offset=4 + 4 * n_dims)
+
+    expected = int(np.prod(shape))
+    if payload.size != expected:
+        raise ValueError(f"{path}: expected {expected} bytes of data, found {payload.size}")
+    return payload.reshape(shape)
+
+
+FASHION_MNIST_CLASSES = ("T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
+                         "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot")
+
+
+def load_fashion_mnist(directory: str = "data/fashion-mnist", limit: int | None = None,
+                       n_queries: int | None = 100, seed: int = 0) -> Dataset:
+    """Load Fashion-MNIST as 784-d vectors with their real class labels.
+
+    A standard ``ann-benchmarks`` dataset (``fashion-mnist-784-euclidean``)
+    that, unlike SIFT or GloVe, ships a real semantic label per vector. That is
+    what makes a genuine correlated-filter experiment possible: the label is
+    real metadata that is really correlated with vector geometry, so the
+    correlation does not have to be synthesised.
+
+    ``cluster_ids`` carries the class label, so it drops straight into
+    :func:`label_mask` and :func:`attribute_mask`. Pixels are scaled to
+    ``[0, 1]``; ``limit`` subsamples the 60,000 training vectors at random,
+    which keeps class balance rather than taking a biased prefix.
+
+    Run ``python scripts/fetch_data.py fashion-mnist`` to download it.
+    """
+    paths = {name: os.path.join(directory, filename) for name, filename in (
+        ("vectors", "train-images-idx3-ubyte.gz"),
+        ("labels", "train-labels-idx1-ubyte.gz"),
+        ("queries", "t10k-images-idx3-ubyte.gz"),
+    )}
+    for path in paths.values():
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"{path} not found. Run: python scripts/fetch_data.py fashion-mnist"
+            )
+
+    vectors = read_idx(paths["vectors"]).reshape(-1, 784).astype(np.float32) / 255.0
+    labels = read_idx(paths["labels"]).astype(np.int32)
+    queries = read_idx(paths["queries"]).reshape(-1, 784).astype(np.float32) / 255.0
+
+    if vectors.shape[0] != labels.shape[0]:
+        raise ValueError(f"{vectors.shape[0]} vectors but {labels.shape[0]} labels")
+
+    rng = np.random.default_rng(seed)
+    if limit is not None and limit < vectors.shape[0]:
+        keep = rng.choice(vectors.shape[0], size=limit, replace=False)
+        vectors, labels = vectors[keep], labels[keep]
+    if n_queries is not None and n_queries < queries.shape[0]:
+        queries = queries[rng.choice(queries.shape[0], size=n_queries, replace=False)]
+
+    return Dataset(vectors=vectors, queries=queries, cluster_ids=labels,
+                   name="fashion-mnist")
 
 
 def read_fvecs(path: str) -> np.ndarray:

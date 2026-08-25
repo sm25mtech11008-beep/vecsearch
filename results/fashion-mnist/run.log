@@ -1,0 +1,108 @@
+Loading Fashion-MNIST from data/fashion-mnist (limit=20000) ...
+  Dataset('fashion-mnist', n=20000, dim=784, queries=100)
+
+Recall vs cost
+--------------------------------------------------------------------
+  brute      recall=1.000  qps=    20.8
+  built HNSW in 212.3s (max level 3, mean degree 24.6)
+  hnsw  ef=8    recall=0.977  qps=  1368.7  dists=     220  speedup=  90.9x
+  hnsw  ef=16   recall=0.994  qps=  1006.9  dists=     269  speedup=  74.2x
+  hnsw  ef=32   recall=0.999  qps=   590.0  dists=     375  speedup=  53.4x
+  hnsw  ef=64   recall=0.999  qps=   419.8  dists=     541  speedup=  37.0x
+  hnsw  ef=128  recall=1.000  qps=   256.4  dists=     782  speedup=  25.6x
+  hnsw  ef=256  recall=1.000  qps=   123.9  dists=    1147  speedup=  17.4x
+  built IVF in 12.9s (64 lists, mean length 312)
+  ivf   np=1    recall=0.738  qps=   381.8  dists=     469  speedup=  42.7x
+  ivf   np=2    recall=0.941  qps=   218.8  dists=     904  speedup=  22.1x
+  ivf   np=4    recall=0.989  qps=   125.9  dists=    1693  speedup=  11.8x
+  ivf   np=8    recall=0.999  qps=    75.4  dists=    3224  speedup=   6.2x
+  ivf   np=16   recall=1.000  qps=    41.7  dists=    6117  speedup=   3.3x
+  ivf   np=32   recall=1.000  qps=    25.6  dists=   10938  speedup=   1.8x
+
+  -> results/fashion-mnist\recall_cost.json
+
+Filter strategy vs selectivity
+--------------------------------------------------------------------
+  built HNSW over 20000 vectors in 146.0s
+  corr=0.0  sel= 0.001  pre    recall=1.000  dists=      20  qps=10809.9
+  corr=0.0  sel= 0.001  post   recall=0.002  dists=     541  qps=  314.4
+  corr=0.0  sel= 0.001  aware  recall=0.187  dists=    2115  qps=   53.0
+  corr=0.0  sel= 0.005  pre    recall=1.000  dists=     100  qps= 8131.7
+  corr=0.0  sel= 0.005  post   recall=0.024  dists=     541  qps=  346.7
+  corr=0.0  sel= 0.005  aware  recall=0.797  dists=    2115  qps=   36.1
+  corr=0.0  sel= 0.010  pre    recall=1.000  dists=     200  qps=  670.3
+  corr=0.0  sel= 0.010  post   recall=0.059  dists=     541  qps=  278.5
+  corr=0.0  sel= 0.010  aware  recall=0.983  dists=    2115  qps=   45.6
+  corr=0.0  sel= 0.050  pre    recall=1.000  dists=    1000  qps=  184.4
+  corr=0.0  sel= 0.050  post   recall=0.347  dists=     541  qps=  320.7
+  corr=0.0  sel= 0.050  aware  recall=1.000  dists=    2113  qps=   50.6
+  corr=0.0  sel= 0.100  pre    recall=0.999  dists=    2000  qps=  111.4
+  corr=0.0  sel= 0.100  post   recall=0.662  dists=     541  qps=  380.1
+  corr=0.0  sel= 0.100  aware  recall=0.999  dists=    1827  qps=   64.2
+  corr=0.0  sel= 0.250  pre    recall=1.000  dists=    5000  qps=   43.5
+  corr=0.0  sel= 0.250  post   recall=0.997  dists=     541  qps=  316.6
+  corr=0.0  sel= 0.250  aware  recall=1.000  dists=    1157  qps=  149.4
+  corr=0.0  sel= 0.500  pre    recall=1.000  dists=   10000  qps=   28.2
+  corr=0.0  sel= 0.500  post   recall=1.000  dists=     541  qps=  378.3
+  corr=0.0  sel= 0.500  aware  recall=1.000  dists=     785  qps=  213.1
+  corr=0.9  sel= 0.001  pre    recall=1.000  dists=      20  qps=15494.0
+  corr=0.9  sel= 0.001  post   recall=0.006  dists=     541  qps=  367.2
+  corr=0.9  sel= 0.001  aware  recall=0.172  dists=    2115  qps=   51.7
+  corr=0.9  sel= 0.005  pre    recall=1.000  dists=     100  qps= 6406.1
+  corr=0.9  sel= 0.005  post   recall=0.040  dists=     541  qps=  326.7
+  corr=0.9  sel= 0.005  aware  recall=0.466  dists=    2115  qps=   50.2
+  corr=0.9  sel= 0.010  pre    recall=1.000  dists=     200  qps= 1457.0
+  corr=0.9  sel= 0.010  post   recall=0.063  dists=     541  qps=  469.2
+  corr=0.9  sel= 0.010  aware  recall=0.515  dists=    2115  qps=   57.0
+  corr=0.9  sel= 0.050  pre    recall=1.000  dists=    1000  qps=  298.3
+  corr=0.9  sel= 0.050  post   recall=0.207  dists=     541  qps=  398.4
+  corr=0.9  sel= 0.050  aware  recall=0.741  dists=    2014  qps=   58.9
+  corr=0.9  sel= 0.100  pre    recall=1.000  dists=    2000  qps=  174.2
+  corr=0.9  sel= 0.100  post   recall=0.312  dists=     541  qps=  411.5
+  corr=0.9  sel= 0.100  aware  recall=0.750  dists=    1904  qps=   64.6
+  corr=0.9  sel= 0.250  pre    recall=1.000  dists=    5000  qps=   61.8
+  corr=0.9  sel= 0.250  post   recall=0.556  dists=     541  qps=  337.9
+  corr=0.9  sel= 0.250  aware  recall=0.755  dists=    1430  qps=   98.6
+  corr=0.9  sel= 0.500  pre    recall=1.000  dists=   10000  qps=    3.2
+  corr=0.9  sel= 0.500  post   recall=0.738  dists=     541  qps=   47.5
+  corr=0.9  sel= 0.500  aware  recall=0.966  dists=    1069  qps=    4.4
+
+  -> results/fashion-mnist\selectivity.json
+
+Real labels: true vs shuffled
+--------------------------------------------------------------------
+  built HNSW over 20000 x 784 vectors in 230.6s
+  true      sel= 0.010  loc= 7.15  pre    recall=1.000  dists=     200  qps= 1474.0
+  true      sel= 0.010  loc= 7.15  post   recall=0.059  dists=     541  qps=  398.9
+  true      sel= 0.010  loc= 7.15  aware  recall=0.494  dists=    2115  qps=   62.9
+  true      sel= 0.050  loc= 6.50  pre    recall=1.000  dists=    1000  qps=  287.3
+  true      sel= 0.050  loc= 6.50  post   recall=0.208  dists=     541  qps=  369.9
+  true      sel= 0.050  loc= 6.50  aware  recall=0.691  dists=    1978  qps=   67.4
+  true      sel= 0.100  loc= 6.41  pre    recall=1.000  dists=    2000  qps=  133.1
+  true      sel= 0.100  loc= 6.41  post   recall=0.268  dists=     541  qps=  360.9
+  true      sel= 0.100  loc= 6.41  aware  recall=0.720  dists=    1871  qps=   67.3
+  true      sel= 0.250  loc= 2.99  pre    recall=1.000  dists=    5000  qps=   58.2
+  true      sel= 0.250  loc= 2.99  post   recall=0.406  dists=     541  qps=  378.8
+  true      sel= 0.250  loc= 2.99  aware  recall=0.762  dists=    1598  qps=   81.4
+  true      sel= 0.500  loc= 1.83  pre    recall=1.000  dists=   10000  qps=   30.0
+  true      sel= 0.500  loc= 1.83  post   recall=0.664  dists=     541  qps=  400.5
+  true      sel= 0.500  loc= 1.83  aware  recall=1.000  dists=    1134  qps=  122.3
+  shuffled  sel= 0.010  loc= 1.25  pre    recall=1.000  dists=     200  qps= 1611.8
+  shuffled  sel= 0.010  loc= 1.25  post   recall=0.051  dists=     541  qps=  380.0
+  shuffled  sel= 0.010  loc= 1.25  aware  recall=0.983  dists=    2115  qps=   61.7
+  shuffled  sel= 0.050  loc= 0.95  pre    recall=1.000  dists=    1000  qps=  276.0
+  shuffled  sel= 0.050  loc= 0.95  post   recall=0.317  dists=     541  qps=  366.2
+  shuffled  sel= 0.050  loc= 0.95  aware  recall=1.000  dists=    2101  qps=   61.8
+  shuffled  sel= 0.100  loc= 0.99  pre    recall=1.000  dists=    2000  qps=  128.1
+  shuffled  sel= 0.100  loc= 0.99  post   recall=0.624  dists=     541  qps=  330.0
+  shuffled  sel= 0.100  loc= 0.99  aware  recall=1.000  dists=    1858  qps=   68.9
+  shuffled  sel= 0.250  loc= 0.97  pre    recall=1.000  dists=    5000  qps=   61.1
+  shuffled  sel= 0.250  loc= 0.97  post   recall=0.994  dists=     541  qps=  417.0
+  shuffled  sel= 0.250  loc= 0.97  aware  recall=1.000  dists=    1139  qps=  153.0
+  shuffled  sel= 0.500  loc= 0.99  pre    recall=1.000  dists=   10000  qps=   32.0
+  shuffled  sel= 0.500  loc= 0.99  post   recall=0.998  dists=     541  qps=  414.6
+  shuffled  sel= 0.500  loc= 0.99  aware  recall=1.000  dists=     778  qps=  255.5
+
+  -> results/fashion-mnist\labels.json
+
+Done in 746.7s. Plot with: python scripts/plot_results.py --results results/fashion-mnist

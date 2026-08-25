@@ -40,6 +40,47 @@ def exact_neighbors(vectors: np.ndarray, queries: np.ndarray, k: int = 10,
     return out
 
 
+def mask_locality(vectors: np.ndarray, mask: np.ndarray, k: int = 10,
+                  sample: int = 2000, metric: str = distance.L2,
+                  seed: int = 0) -> float:
+    """How spatially clumped a filter's matches are. 1.0 means "not at all".
+
+    For a random sample of matching points, this measures the fraction of each
+    one's ``k`` nearest neighbours (over the *whole* dataset) that also match,
+    then divides by the filter's selectivity.
+
+    A filter scattered uniformly at random scores 1.0: a match's neighbourhood
+    looks like the dataset average. A filter that follows real semantic
+    categories scores well above 1.0, because matches sit next to matches. That
+    ratio is the thing the ``correlation`` knob in :func:`attribute_mask`
+    synthesises, measured directly instead -- which is what makes it usable on
+    real metadata, where there is no knob to read off.
+    """
+    mask = np.asarray(mask, dtype=bool)
+    ids = np.flatnonzero(mask)
+    selectivity = ids.size / mask.size if mask.size else 0.0
+    if ids.size == 0 or selectivity == 0.0:
+        return float("nan")
+
+    prepared = distance.prepare(vectors, metric)
+    rng = np.random.default_rng(seed)
+    probe = ids if ids.size <= sample else rng.choice(ids, size=sample, replace=False)
+
+    take = min(k + 1, prepared.shape[0])
+    hits = []
+    for start in range(0, probe.size, 512):
+        chunk = probe[start:start + 512]
+        block = distance.matrix(prepared[chunk], prepared, metric)
+        block[np.arange(chunk.size), chunk] = np.inf   # never count self
+        nearest = np.argpartition(block, take - 1, axis=1)[:, :take]
+        # argpartition may still surface self if distances tie; drop it by rank
+        keep = np.take_along_axis(block, nearest, axis=1)
+        order = np.argsort(keep, axis=1)[:, :k]
+        hits.append(mask[np.take_along_axis(nearest, order, axis=1)].mean(axis=1))
+
+    return float(np.concatenate(hits).mean() / selectivity)
+
+
 def recall_at_k(predicted, truth, k: int | None = None) -> float:
     """Fraction of the true neighbours that appear in the prediction.
 

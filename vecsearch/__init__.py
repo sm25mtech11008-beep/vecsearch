@@ -21,8 +21,10 @@ from __future__ import annotations
 
 from .base import BuildStats, Index, SearchResult
 from .brute import BruteForceIndex
-from .datasets import (Dataset, attribute_mask, load_sift, make_clusters,
-                       make_uniform, read_fvecs, read_ivecs)
+from .datasets import (FASHION_MNIST_CLASSES, Dataset, attribute_mask,
+                       label_mask, load_fashion_mnist, load_sift,
+                       make_clusters, make_uniform, read_fvecs, read_idx,
+                       read_ivecs)
 from .distance import COSINE, IP, L2
 from .filters import STRATEGIES, FilteredSearcher, selectivity_of
 from .hnsw import HNSWIndex
@@ -37,6 +39,7 @@ __all__ = [
     "BuildStats",
     "COSINE",
     "Dataset",
+    "FASHION_MNIST_CLASSES",
     "FilteredSearcher",
     "HNSWIndex",
     "IP",
@@ -49,11 +52,14 @@ __all__ = [
     "attribute_mask",
     "exact_neighbors",
     "kmeans",
+    "label_mask",
+    "load_fashion_mnist",
     "load_sift",
     "make_clusters",
     "make_uniform",
     "mean_recall",
     "read_fvecs",
+    "read_idx",
     "read_ivecs",
     "recall_at_k",
     "selectivity_of",

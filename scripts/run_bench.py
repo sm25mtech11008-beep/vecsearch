@@ -22,6 +22,11 @@ from vecsearch import bench, datasets  # noqa: E402
 
 
 def build_dataset(args) -> "datasets.Dataset":
+    if args.fashion_mnist:
+        print(f"Loading Fashion-MNIST from {args.fashion_mnist} (limit={args.n}) ...")
+        return datasets.load_fashion_mnist(
+            args.fashion_mnist, limit=args.n, n_queries=args.queries, seed=args.seed,
+        )
     if args.sift:
         print(f"Loading SIFT from {args.sift} (limit={args.n}) ...")
         return datasets.load_sift(args.sift, limit=args.n, n_queries=args.queries)
@@ -39,7 +44,7 @@ def build_dataset(args) -> "datasets.Dataset":
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("experiment", choices=["recall", "selectivity", "all"],
+    parser.add_argument("experiment", choices=["recall", "selectivity", "labels", "all"],
                         help="which benchmark to run")
     parser.add_argument("--n", type=int, default=10_000, help="dataset size")
     parser.add_argument("--dim", type=int, default=128, help="vector dimension")
@@ -56,6 +61,10 @@ def main() -> int:
     parser.add_argument("--metric", default="l2", choices=["l2", "ip", "cosine"])
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--sift", default=None, help="directory holding sift_base.fvecs")
+    parser.add_argument("--fashion-mnist", nargs="?", const="data/fashion-mnist",
+                        default=None, metavar="DIR",
+                        help="use real Fashion-MNIST vectors and their real class "
+                             "labels (default dir: data/fashion-mnist)")
     parser.add_argument("--out", default="results", help="output directory")
     args = parser.parse_args()
 
@@ -85,6 +94,26 @@ def main() -> int:
             ef_construction=args.ef_construction, metric=args.metric, seed=args.seed,
         )
         path = os.path.join(args.out, "selectivity.json")
+        bench.save(rows, path)
+        print(f"\n  -> {path}\n")
+
+    if args.experiment in ("labels", "all") and not args.fashion_mnist:
+        # Synthetic cluster_ids are k-means artefacts, not real metadata; the
+        # true-vs-shuffled comparison is only meaningful on genuine labels.
+        if args.experiment == "labels":
+            print("The 'labels' experiment needs real class labels; "
+                  "pass --fashion-mnist.")
+            return 2
+        print("Skipping the labels experiment (needs --fashion-mnist).\n")
+
+    if args.experiment in ("labels", "all") and args.fashion_mnist:
+        print("Real labels: true vs shuffled")
+        print("-" * 68)
+        rows = bench.sweep_real_labels(
+            data, k=args.k, ef=args.ef, m=args.m,
+            ef_construction=args.ef_construction, metric=args.metric, seed=args.seed,
+        )
+        path = os.path.join(args.out, "labels.json")
         bench.save(rows, path)
         print(f"\n  -> {path}\n")
 

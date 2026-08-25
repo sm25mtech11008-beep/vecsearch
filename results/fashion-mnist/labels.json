@@ -1,0 +1,602 @@
+[
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 1474.0240118465192,
+    "mean_distances": 200.0,
+    "speedup": 100.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 7.15,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.059000000000000004,
+    "qps": 398.85958070937664,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 7.15,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 0.494,
+    "qps": 62.890356512331785,
+    "mean_distances": 2115.41,
+    "speedup": 9.45443200136144,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 7.15,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 287.2593305378611,
+    "mean_distances": 1000.0,
+    "speedup": 20.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 6.5040000000000004,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.20800000000000002,
+    "qps": 369.8520295943624,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 6.5040000000000004,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 0.691,
+    "qps": 67.39105309695971,
+    "mean_distances": 1977.79,
+    "speedup": 10.1122970588384,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 6.5040000000000004,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 133.0872107189117,
+    "mean_distances": 2000.0,
+    "speedup": 10.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 6.408,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.268,
+    "qps": 360.9366884582777,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 6.408,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 0.7200000000000002,
+    "qps": 67.2970063194309,
+    "mean_distances": 1871.43,
+    "speedup": 10.687014742736837,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 6.408,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 58.24333330784174,
+    "mean_distances": 5000.0,
+    "speedup": 4.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 2.9904,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.406,
+    "qps": 378.7795571005301,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 2.9904,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 0.762,
+    "qps": 81.37630772683643,
+    "mean_distances": 1598.03,
+    "speedup": 12.51540959806762,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 2.9904,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 29.954689039661083,
+    "mean_distances": 10000.0,
+    "speedup": 2.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 1.8284000000000002,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.6639999999999999,
+    "qps": 400.53431276176633,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 1.8284000000000002,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 122.2588645628483,
+    "mean_distances": 1133.54,
+    "speedup": 17.643841417153343,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 1.8284000000000002,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "true",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 1611.8165493967065,
+    "mean_distances": 200.0,
+    "speedup": 100.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 1.25,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.051000000000000004,
+    "qps": 380.00591289389575,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 1.25,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 0.9830000000000001,
+    "qps": 61.708530248067156,
+    "mean_distances": 2115.41,
+    "speedup": 9.45443200136144,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.01,
+    "correlation": null,
+    "locality": 1.25,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 275.9880717999728,
+    "mean_distances": 1000.0,
+    "speedup": 20.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 0.948,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.317,
+    "qps": 366.17321165294555,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 0.948,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 61.82009104721076,
+    "mean_distances": 2100.54,
+    "speedup": 9.521361173793405,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.05,
+    "correlation": null,
+    "locality": 0.948,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 128.11861528763163,
+    "mean_distances": 2000.0,
+    "speedup": 10.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 0.9866666666666666,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.624,
+    "qps": 329.9922715720928,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 0.9866666666666666,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 68.88431925611326,
+    "mean_distances": 1857.95,
+    "speedup": 10.76455232918001,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.1,
+    "correlation": null,
+    "locality": 0.9866666666666666,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 61.141156894407445,
+    "mean_distances": 5000.0,
+    "speedup": 4.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 0.9682666666666667,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.9940000000000001,
+    "qps": 417.0228737023228,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 0.9682666666666667,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 152.9927368233209,
+    "mean_distances": 1139.0,
+    "speedup": 17.559262510974538,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.25,
+    "correlation": null,
+    "locality": 0.9682666666666667,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-pre",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 32.01110093763668,
+    "mean_distances": 10000.0,
+    "speedup": 2.0,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "pre",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 0.9901333333333332,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-post",
+    "k": 10,
+    "recall": 0.998,
+    "qps": 414.6002300380075,
+    "mean_distances": 540.63,
+    "speedup": 36.993877513271556,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "post",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 0.9901333333333332,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  },
+  {
+    "index": "hnsw-aware",
+    "k": 10,
+    "recall": 1.0,
+    "qps": 255.52358955361703,
+    "mean_distances": 777.87,
+    "speedup": 25.711237096172884,
+    "n_vectors": 20000,
+    "build_seconds": 0.0,
+    "strategy": "aware",
+    "selectivity": 0.5,
+    "correlation": null,
+    "locality": 0.9901333333333332,
+    "params": {
+      "ef": 64,
+      "m": 16,
+      "condition": "shuffled",
+      "dataset": "fashion-mnist"
+    }
+  }
+]
